@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClearMind – Đồng Hành Vượt Nghiện</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0e0d;
+  --bg2: #0f1512;
+  --glass: rgba(255,255,255,0.03);
+  --glass2: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --jade: #4ade80;
+  --jade-dim: rgba(74,222,128,0.12);
+  --jade-glow: rgba(74,222,128,0.25);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.1);
+  --coral: #fb7185;
+  --coral-dim: rgba(251,113,133,0.12);
+  --sky: #38bdf8;
+  --text: #e8ede9;
+  --text2: #9aa89c;
+  --text3: #5a6b5c;
+  --r: 16px;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+.ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.amb { position: absolute; border-radius: 50%; }
+.amb-1 { width:600px;height:600px;background:radial-gradient(circle,rgba(74,222,128,0.07) 0%,transparent 70%);top:-200px;left:-100px;animation:drift1 20s ease-in-out infinite; }
+.amb-2 { width:500px;height:500px;background:radial-gradient(circle,rgba(251,191,36,0.04) 0%,transparent 70%);bottom:-150px;right:-100px;animation:drift2 25s ease-in-out infinite; }
+.amb-3 { width:400px;height:400px;background:radial-gradient(circle,rgba(56,189,248,0.04) 0%,transparent 70%);top:40%;left:60%;animation:drift1 18s ease-in-out infinite reverse; }
+@keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,40px) scale(1.1)} }
+@keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-40px,-60px) scale(0.95)} }
+
+/* TOPBAR */
+.topbar {
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:60px;
+  background:rgba(10,14,13,0.75);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo { display:flex;align-items:center;gap:10px; }
+.logo-icon { width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--jade),rgba(74,222,128,0.4));display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 16px var(--jade-glow); }
+.logo-text { font-family:'Fraunces',serif;font-size:17px;font-weight:600; }
+.logo-text span { color:var(--jade); }
+.streak-pill {
+  display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;
+  background:var(--glass2);border:1px solid var(--border2);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;
+}
+.streak-pill:hover { background:var(--jade-dim);border-color:var(--jade); }
+.snum { color:var(--jade);font-weight:700;font-size:15px; }
+
+/* SCREENS */
+.screen { display:none;position:relative;z-index:1;padding-top:60px;padding-bottom:68px;min-height:100vh; }
+.screen.active { display:block; }
+#s-chat { display:none;flex-direction:column;height:100vh;padding-bottom:0; }
+#s-chat.active { display:flex; }
+
+/* BOTTOM NAV */
+.bottomnav {
+  position:fixed;bottom:0;left:0;right:0;z-index:500;
+  display:flex;background:rgba(10,14,13,0.88);backdrop-filter:blur(20px);border-top:1px solid var(--border);
+}
+.bn { flex:1;padding:10px 0 12px;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--text3);transition:color 0.2s;font-family:'DM Sans',sans-serif; }
+.bn .bi { font-size:20px;transition:transform 0.2s; }
+.bn .bl { font-size:10px;font-weight:500;letter-spacing:0.3px; }
+.bn.active { color:var(--jade); }
+.bn.active .bi { transform:translateY(-2px); }
+.bn:hover { color:var(--text2); }
+.bn-sos { flex:1;padding:8px 0 12px;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:'DM Sans',sans-serif; }
+.bn-sos .sd { width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#f43f5e);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 18px rgba(251,113,133,0.4);transition:all 0.2s;margin-top:-14px; }
+.bn-sos:hover .sd { transform:scale(1.1);box-shadow:0 0 28px rgba(251,113,133,0.6); }
+.bn-sos .bl { font-size:10px;color:var(--coral);font-weight:600;letter-spacing:0.3px; }
+
+/* UTILS */
+.wrap { max-width:700px;margin:0 auto;padding:0 18px; }
+.card { background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:22px;backdrop-filter:blur(8px);transition:border-color 0.25s; }
+.card:hover { border-color:var(--border2); }
+.clabel { font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-weight:600;margin-bottom:10px; }
+.btn { display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 22px;border-radius:11px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all 0.2s;letter-spacing:0.2px; }
+.btn-jade { background:var(--jade);color:#0a0e0d; }
+.btn-jade:hover { background:#6ee7a0;transform:translateY(-1px);box-shadow:0 8px 20px var(--jade-glow); }
+.btn-ghost { background:var(--glass2);border:1px solid var(--border2);color:var(--text2); }
+.btn-ghost:hover { background:var(--glass);color:var(--text); }
+.btn-coral { background:var(--coral);color:#fff; }
+.btn-coral:hover { background:#f43f5e;box-shadow:0 8px 20px rgba(251,113,133,0.4); }
+.btn-sm { padding:8px 16px;font-size:13px;border-radius:9px; }
+.btn:disabled { opacity:0.4;cursor:not-allowed;transform:none !important; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+@keyframes sosPulse { 0%,100%{box-shadow:0 0 40px rgba(251,113,133,0.4),0 0 80px rgba(251,113,133,0.15)} 50%{box-shadow:0 0 60px rgba(251,113,133,0.6),0 0 120px rgba(251,113,133,0.25)} }
+@keyframes typingBounce { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-5px);opacity:1} }
+
+/* ── HOME ── */
+#s-home { display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px;min-height:100vh; }
+#s-home.active { display:flex; }
+.h-eyebrow { display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:var(--jade-dim);border:1px solid rgba(74,222,128,0.2);color:var(--jade);font-size:12px;font-weight:600;letter-spacing:0.5px;margin-bottom:28px;animation:fadeUp 0.5s ease both; }
+.h-h1 { font-family:'Fraunces',serif;font-size:clamp(44px,9vw,80px);font-weight:700;line-height:1.05;letter-spacing:-2px;margin-bottom:20px;animation:fadeUp 0.5s 0.08s ease both; }
+.h-h1 em { color:var(--jade);font-style:italic; }
+.h-sub { font-size:17px;color:var(--text2);max-width:400px;line-height:1.75;margin-bottom:40px;animation:fadeUp 0.5s 0.16s ease both; }
+.h-acts { display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.5s 0.24s ease both; }
+.h-feats { display:flex;gap:14px;margin-top:60px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.5s 0.32s ease both; }
+.h-feat { background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:left;width:190px;backdrop-filter:blur(8px); }
+.h-feat .fi { font-size:26px;margin-bottom:10px; }
+.h-feat .ft { font-weight:600;font-size:14px;margin-bottom:4px; }
+.h-feat .fd { font-size:12px;color:var(--text3);line-height:1.5; }
+
+/* ── DASHBOARD ── */
+#s-dash { padding:60px 0 74px; }
+.dash-hero { padding:36px 18px 28px;background:linear-gradient(180deg,rgba(74,222,128,0.06) 0%,transparent 100%);border-bottom:1px solid var(--border);text-align:center;margin-bottom:20px; }
+.dash-greet { font-size:13px;color:var(--text3);margin-bottom:6px;letter-spacing:0.5px; }
+.scircle { position:relative;width:150px;height:150px;margin:18px auto 14px; }
+.scircle svg { transform:rotate(-90deg); }
+.sc-bg { fill:none;stroke:var(--border2);stroke-width:6; }
+.sc-fg { fill:none;stroke:var(--jade);stroke-width:6;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);filter:drop-shadow(0 0 8px var(--jade)); }
+.sc-inner { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center; }
+.sc-num { font-family:'Fraunces',serif;font-size:50px;font-weight:700;color:var(--jade);line-height:1; }
+.sc-unit { font-size:11px;color:var(--text3);margin-top:1px;text-transform:uppercase;letter-spacing:1px; }
+.dash-lbl { font-size:14px;color:var(--text2);margin-bottom:14px; }
+.dash-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px; }
+@media(max-width:520px){ .dash-grid{grid-template-columns:1fr} }
+.dash-grid .card { padding:18px; }
+.ms-row { display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px; }
+.ms-row:last-child { border-bottom:none; }
+.ms-ic { width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px; }
+.ms-done { background:var(--jade-dim); }
+.ms-todo { background:var(--glass2);filter:grayscale(1) opacity(0.4); }
+.act-row { display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--border);border-radius:10px;transition:all 0.2s; }
+.act-row:hover { background:var(--glass2); }
+.act-row:last-child { border-bottom:none; }
+.act-icon { font-size:18px;width:32px;text-align:center; }
+.act-name { font-size:13px;font-weight:500; }
+.act-sub { font-size:11px;color:var(--text3); }
+.insight-card { background:linear-gradient(135deg,rgba(74,222,128,0.07),rgba(56,189,248,0.04));border:1px solid rgba(74,222,128,0.18);border-radius:var(--r);padding:18px;margin:0 14px 12px;position:relative;overflow:hidden; }
+.insight-card::after { content:'💡';position:absolute;right:14px;top:14px;font-size:28px;opacity:0.25; }
+.prog-bar { height:5px;background:var(--border2);border-radius:99px;overflow:hidden;margin-top:6px; }
+.prog-fill { height:100%;border-radius:99px;background:linear-gradient(90deg,var(--jade),var(--sky));transition:width 1s ease; }
+
+/* ── CHAT ── */
+.chat-topbar { display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);background:rgba(10,14,13,0.65);backdrop-filter:blur(12px);flex-shrink:0; }
+.ai-ava { width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4ade80,#34d399,#38bdf8);display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 14px rgba(74,222,128,0.3);flex-shrink:0; }
+.ai-name { font-weight:600;font-size:14px; }
+.ai-status { font-size:12px;color:var(--jade);display:flex;align-items:center;gap:4px; }
+.ai-status::before { content:'';width:6px;height:6px;border-radius:50%;background:var(--jade);display:inline-block;box-shadow:0 0 6px var(--jade);animation:blink 2s ease infinite; }
+.chat-msgs { flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth; }
+.chat-msgs::-webkit-scrollbar { width:4px; }
+.chat-msgs::-webkit-scrollbar-thumb { background:var(--border2);border-radius:99px; }
+.mw { display:flex;gap:9px;animation:fadeUp 0.3s ease; }
+.mw.user { flex-direction:row-reverse; }
+.mava { width:30px;height:30px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;align-self:flex-end; }
+.mava.ai { background:linear-gradient(135deg,#4ade80,#38bdf8); }
+.mava.usr { background:var(--glass2);border:1px solid var(--border2); }
+.mbub { max-width:76%;padding:11px 15px;font-size:14px;line-height:1.65;border-radius:17px; }
+.mw.ai .mbub { background:var(--glass2);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text); }
+.mw.user .mbub { background:var(--jade);color:#0a0e0d;border-bottom-right-radius:4px;font-weight:500; }
+.typing-ind { display:flex;align-items:center;gap:4px;padding:13px 16px;background:var(--glass2);border:1px solid var(--border);border-radius:17px;border-bottom-left-radius:4px;width:fit-content; }
+.typing-ind span { width:6px;height:6px;border-radius:50%;background:var(--text3);animation:typingBounce 1.4s ease infinite; }
+.typing-ind span:nth-child(2){animation-delay:0.2s} .typing-ind span:nth-child(3){animation-delay:0.4s}
+.chat-bottom { flex-shrink:0;padding:10px 14px 14px;background:rgba(10,14,13,0.88);backdrop-filter:blur(16px);border-top:1px solid var(--border); }
+.suggs { display:flex;gap:7px;margin-bottom:9px;overflow-x:auto;padding-bottom:2px; }
+.suggs::-webkit-scrollbar { display:none; }
+.sg { white-space:nowrap;padding:5px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--glass2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all 0.2s;flex-shrink:0; }
+.sg:hover { background:var(--jade-dim);border-color:var(--jade);color:var(--jade); }
+.inp-row { display:flex;gap:9px;align-items:flex-end; }
+.cinp { flex:1;background:var(--glass2);border:1px solid var(--border2);border-radius:13px;padding:11px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;resize:none;outline:none;transition:border-color 0.2s;max-height:110px;min-height:44px;line-height:1.5; }
+.cinp:focus { border-color:var(--jade); }
+.cinp::placeholder { color:var(--text3); }
+.sbtn { width:44px;height:44px;border-radius:11px;border:none;flex-shrink:0;background:var(--jade);color:#0a0e0d;font-size:17px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center; }
+.sbtn:hover { background:#6ee7a0;transform:scale(1.05); }
+.sbtn:disabled { background:var(--border2);color:var(--text3);transform:none;cursor:not-allowed; }
+.priv { text-align:center;font-size:11px;color:var(--text3);margin-top:7px; }
+
+/* ── SOS ── */
+#s-sos { padding:60px 18px 74px; }
+.sos-wrap { max-width:460px;margin:0 auto;text-align:center; }
+.sos-top { padding:36px 0 28px;background:radial-gradient(circle at 50% 0%,rgba(251,113,133,0.12) 0%,transparent 70%); }
+.sos-aura { width:90px;height:90px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,var(--coral),#f43f5e);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 0 40px rgba(251,113,133,0.4);animation:sosPulse 2.5s ease-in-out infinite; }
+.sos-title { font-family:'Fraunces',serif;font-size:30px;font-weight:700;margin-bottom:7px; }
+.sos-sub { font-size:14px;color:var(--text2);line-height:1.6;max-width:300px;margin:0 auto 28px; }
+.sos-tbox { background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:18px; }
+.tlbl { font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:7px; }
+.tdisp { font-family:'Fraunces',serif;font-size:60px;font-weight:700;letter-spacing:-2px;color:var(--jade);line-height:1;transition:color 0.5s; }
+.tdisp.warn { color:var(--amber); }
+.tdisp.crit { color:var(--coral); }
+.tsub { font-size:12px;color:var(--text3);margin-top:5px; }
+.tbtns { display:flex;gap:10px;margin-top:14px; }
+.techs-title { font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin:22px 0 10px; }
+.tc { background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;text-align:left;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:13px;margin-bottom:10px; }
+.tc:hover { border-color:var(--border2);background:var(--glass2);transform:translateX(4px); }
+.tc-icon { font-size:24px;flex-shrink:0;margin-top:1px; }
+.tc-name { font-size:14px;font-weight:600;margin-bottom:3px; }
+.tc-desc { font-size:12px;color:var(--text2);line-height:1.5; }
+
+/* BREATHING MODAL */
+.modal-ov { display:none;position:fixed;inset:0;z-index:800;background:rgba(0,0,0,0.72);backdrop-filter:blur(8px);align-items:center;justify-content:center; }
+.modal-ov.open { display:flex; }
+.modal { background:var(--bg2);border:1px solid var(--border2);border-radius:22px;padding:36px;max-width:320px;width:90%;text-align:center;animation:fadeUp 0.3s ease; }
+.bring { width:110px;height:110px;border-radius:50%;margin:0 auto 22px;background:var(--jade-dim);border:3px solid var(--jade);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--jade);transition:all 1s ease; }
+.bphase { font-size:20px;font-weight:700;font-family:'Fraunces',serif;margin-bottom:5px; }
+.bcnt { font-size:46px;font-weight:800;font-family:'Fraunces',serif;color:var(--jade);line-height:1; }
+.binst { font-size:13px;color:var(--text2);margin-top:7px; }
+
+/* JOURNAL */
+#s-journal { padding:68px 18px 74px; }
+.j-wrap { max-width:580px;margin:0 auto; }
+.pt { font-family:'Fraunces',serif;font-size:26px;font-weight:600;margin-bottom:3px; }
+.ps { font-size:13px;color:var(--text3);margin-bottom:24px; }
+.mood-strip { display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px; }
+.mc { padding:7px 14px;border-radius:99px;border:1px solid var(--border2);background:var(--glass);color:var(--text2);font-size:12px;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif; }
+.mc:hover { background:var(--glass2); }
+.mc.sel { background:var(--jade-dim);border-color:var(--jade);color:var(--jade);font-weight:600; }
+.jtxt { width:100%;min-height:120px;background:var(--glass);border:1px solid var(--border2);border-radius:13px;padding:14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;resize:vertical;outline:none;line-height:1.65;transition:border-color 0.2s; }
+.jtxt:focus { border-color:var(--jade); }
+.jtxt::placeholder { color:var(--text3); }
+.jentries { margin-top:32px;display:flex;flex-direction:column;gap:11px; }
+.je { background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;animation:fadeUp 0.3s ease; }
+.jeh { display:flex;justify-content:space-between;align-items:center;margin-bottom:7px; }
+.jed { font-size:12px;color:var(--text3); }
+.jem { font-size:12px;color:var(--jade);font-weight:600; }
+.jet { font-size:14px;color:var(--text2);line-height:1.6; }
+.empty { text-align:center;padding:36px;color:var(--text3);font-size:14px; }
+
+/* TOAST */
+.toast { position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--glass2);border:1px solid var(--border2);backdrop-filter:blur(12px);padding:11px 22px;border-radius:99px;font-size:13px;font-weight:500;z-index:900;opacity:0;transition:all 0.3s;white-space:pre-line;max-width:90%;text-align:center;pointer-events:none; }
+.toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="ambient">
+  <div class="amb amb-1"></div>
+  <div class="amb amb-2"></div>
+  <div class="amb amb-3"></div>
+</div>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div class="logo-text">Clear<span>Mind</span></div>
+  </div>
+  <div class="streak-pill" onclick="nav('dash')">🔥 <span class="snum" id="top-s">0</span> ngày</div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="s-home">
+  <div class="h-eyebrow">🔒 Ẩn danh · Không phán xét · Miễn phí</div>
+  <h1 class="h-h1">Hành trình<br><em>vượt nghiện</em><br>của bạn</h1>
+  <p class="h-sub">AI đồng hành giúp bạn cai thủ dâm, xây dựng kỷ luật và sống lành mạnh hơn mỗi ngày.</p>
+  <div class="h-acts">
+    <button class="btn btn-jade" onclick="nav('dash')">Vào Dashboard →</button>
+    <button class="btn btn-ghost" onclick="nav('chat')">💬 Chat với AI</button>
+  </div>
+  <div class="h-feats">
+    <div class="h-feat"><div class="fi">🤖</div><div class="ft">AI thật sự</div><div class="fd">Claude AI trả lời mọi câu hỏi về cai nghiện 24/7</div></div>
+    <div class="h-feat"><div class="fi">🔥</div><div class="ft">Streak Tracker</div><div class="fd">Theo dõi chuỗi ngày sạch với vòng tròn tiến độ</div></div>
+    <div class="h-feat"><div class="fi">🚨</div><div class="ft">Chế độ SOS</div><div class="fd">Hỗ trợ tức thì với kỹ thuật tâm lý khi có cơn thèm</div></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="s-dash">
+  <div class="dash-hero">
+    <div class="dash-greet" id="dgreet">Chào buổi sáng 🌿</div>
+    <div class="scircle">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle class="sc-bg" cx="75" cy="75" r="65"/>
+        <circle class="sc-fg" id="sarc" cx="75" cy="75" r="65"/>
+      </svg>
+      <div class="sc-inner">
+        <div class="sc-num" id="snum">0</div>
+        <div class="sc-unit">ngày sạch</div>
+      </div>
+    </div>
+    <div class="dash-lbl" id="slbl">Hôm nay bắt đầu hành trình của bạn 💪</div>
+    <button class="btn btn-jade btn-sm" id="ci-btn" onclick="doCI()">✅ Check-in hôm nay</button>
+  </div>
+  <div class="insight-card">
+    <div class="clabel">💡 Kiến thức hôm nay</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;" id="ins-txt">Đang tải...</div>
+  </div>
+  <div class="dash-grid">
+    <div class="card"><div class="clabel">🏆 Cột mốc</div><div id="ms-list"></div></div>
+    <div class="card"><div class="clabel">🎯 Mục tiêu tiếp theo</div><div id="ng-box"></div></div>
+    <div class="card" style="grid-column:1/-1"><div class="clabel">⚡ Hoạt động thay thế</div><div id="acts"></div></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="s-chat">
+  <div class="chat-topbar">
+    <div class="ai-ava">🌿</div>
+    <div><div class="ai-name">Mia – Trợ lý AI</div><div class="ai-status">Luôn sẵn sàng</div></div>
+  </div>
+  <div class="chat-msgs" id="cmsgs"></div>
+  <div class="chat-bottom">
+    <div class="suggs" id="suggs"></div>
+    <div class="inp-row">
+      <textarea class="cinp" id="cinp" rows="1" placeholder="Hỏi Mia bất cứ điều gì..."
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea>
+      <button class="sbtn" id="sbtn" onclick="sendChat()">➤</button>
+    </div>
+    <div class="priv">🔒 Riêng tư hoàn toàn – không lưu trên máy chủ</div>
+  </div>
+</div>
+
+<!-- SOS -->
+<div class="screen" id="s-sos">
+  <div class="sos-wrap">
+    <div class="sos-top">
+      <div class="sos-aura">🧘</div>
+      <div class="sos-title">Chế độ SOS</div>
+      <div class="sos-sub">Hít thở. Cơn thèm chỉ kéo dài <strong>5–20 phút</strong> rồi sẽ tự qua. Bạn có thể vượt qua điều này.</div>
+    </div>
+    <div class="sos-tbox">
+      <div class="tlbl">⏱ đồng hồ cơn thèm</div>
+      <div class="tdisp" id="sclock">20:00</div>
+      <div class="tsub" id="ssub">Nhấn bắt đầu để kích hoạt</div>
+      <div class="tbtns">
+        <button class="btn btn-jade btn-sm" id="sos-btn" onclick="sosClock()" style="flex:1">▶ Bắt đầu</button>
+        <button class="btn btn-ghost btn-sm" onclick="nav('chat')" style="flex:1">💬 Chat Mia</button>
+      </div>
+    </div>
+    <div class="techs-title">Kỹ thuật tâm lý</div>
+    <div class="tc" onclick="openBreath()"><div class="tc-icon">💨</div><div><div class="tc-name">Thở 4-7-8</div><div class="tc-desc">Kích hoạt hệ thần kinh phó giao cảm, giảm lo lắng tức thì</div></div></div>
+    <div class="tc" onclick="do54321()"><div class="tc-icon">👁️</div><div><div class="tc-name">Kỹ thuật 5-4-3-2-1</div><div class="tc-desc">Kết nối 5 giác quan để đưa tâm trí về thực tại</div></div></div>
+    <div class="tc" onclick="doMove()"><div class="tc-icon">🏃</div><div><div class="tc-name">Vận động ngay</div><div class="tc-desc">Jumping jacks + nước lạnh – reset dopamine tức thì</div></div></div>
+    <div class="tc" onclick="doMantra()"><div class="tc-icon">🧠</div><div><div class="tc-name">Câu thần chú</div><div class="tc-desc">Lặp lại khẳng định tích cực để át vòng lặp tiêu cực</div></div></div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="nav('dash')">← Dashboard</button>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div class="screen" id="s-journal">
+  <div class="j-wrap">
+    <div class="pt">Nhật ký</div>
+    <div class="ps">Ghi lại cảm xúc giúp nhận ra trigger và cải thiện từng ngày</div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="clabel">Tâm trạng hôm nay</div>
+      <div class="mood-strip" id="mstrip"></div>
+      <textarea class="jtxt" id="jtxt" placeholder="Hôm nay bạn cảm thấy thế nào? Điều gì đã xảy ra?..."></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:11px;">
+        <button class="btn btn-jade btn-sm" onclick="saveJ()">Lưu ✓</button>
+      </div>
+    </div>
+    <div class="jentries" id="jentries"></div>
+  </div>
+</div>
+
+<!-- BREATHING MODAL -->
+<div class="modal-ov" id="bmodal">
+  <div class="modal">
+    <div class="clabel">Thở 4-7-8</div>
+    <div class="bring" id="bring">Sẵn sàng</div>
+    <div class="bphase" id="bphase">Nhấn bắt đầu</div>
+    <div class="bcnt" id="bcnt">–</div>
+    <div class="binst" id="binst">4 · 7 · 8</div>
+    <div style="display:flex;gap:9px;margin-top:22px;">
+      <button class="btn btn-jade" id="bbtn" onclick="startBreath()" style="flex:1">▶ Bắt đầu</button>
+      <button class="btn btn-ghost" onclick="closeBreath()" style="flex:1">✕ Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <button class="bn active" id="bn-home" onclick="nav('home')"><span class="bi">🏠</span><span class="bl">Trang chủ</span></button>
+  <button class="bn" id="bn-dash" onclick="nav('dash')"><span class="bi">📊</span><span class="bl">Dashboard</span></button>
+  <button class="bn-sos" onclick="nav('sos')"><div class="sd">🚨</div><span class="bl">SOS</span></button>
+  <button class="bn" id="bn-chat" onclick="nav('chat')"><span class="bi">💬</span><span class="bl">Chat AI</span></button>
+  <button class="bn" id="bn-journal" onclick="nav('journal')"><span class="bi">📔</span><span class="bl">Nhật ký</span></button>
+</div>
+
+<script>
+/* STATE */
+const S = {
+  streak: +localStorage.getItem('cm_s')||0,
+  lastCI: localStorage.getItem('cm_lc')||'',
+  entries: JSON.parse(localStorage.getItem('cm_e')||'[]'),
+  mood: '',
+  hist: [],
+  sosInt: null, sosLeft: 1200,
+  bInt: null, bPhase: 0, bCnt: 0, bCycle: 0,
+};
+const save = ()=>{ localStorage.setItem('cm_s',S.streak); localStorage.setItem('cm_lc',S.lastCI); localStorage.setItem('cm_e',JSON.stringify(S.entries.slice(0,50))); };
+
+/* NAV */
+const SCREENS = { home:'s-home', dash:'s-dash', chat:'s-chat', sos:'s-sos', journal:'s-journal' };
+const BNAV = { home:'bn-home', dash:'bn-dash', chat:'bn-chat', journal:'bn-journal' };
+function nav(k) {
+  Object.values(SCREENS).forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(SCREENS[k]).classList.add('active');
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('active'));
+  if(BNAV[k]) document.getElementById(BNAV[k]).classList.add('active');
+  if(k==='dash') renderDash();
+  if(k==='chat') initChat();
+  if(k==='journal') renderJ();
+  window.scrollTo(0,0);
+}
+
+/* TOAST */
+let toastTimer;
+function toast(msg,dur=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* DATA */
+const MS=[{d:1,e:'🌱',l:'1 ngày'},{d:3,e:'⚡',l:'3 ngày'},{d:7,e:'🏅',l:'1 tuần'},{d:14,e:'⭐',l:'2 tuần'},{d:30,e:'🏆',l:'1 tháng'},{d:90,e:'👑',l:'3 tháng'}];
+const ACTS=[{i:'🏃',n:'Chạy bộ 20 phút',s:'Cardio tạo dopamine tự nhiên'},{i:'📚',n:'Đọc sách',s:'30 phút – kiến thức hoặc truyện'},{i:'🎸',n:'Học nhạc cụ',s:'Guitar, piano, ukulele...'},{i:'🧘',n:'Thiền 10 phút',s:'Headspace hoặc tự thiền'},{i:'💪',n:'Tập thể dục',s:'Squat, push-up tại nhà'},{i:'🎨',n:'Vẽ / sáng tạo',s:'Doodle, màu nước...'},{i:'🚿',n:'Tắm nước lạnh',s:'Reset não cực nhanh 2 phút'},{i:'📱',n:'Gọi cho bạn',s:'Kết nối xã hội giải phóng oxytocin'}];
+const INS=[
+  'Não cần khoảng <strong>90 ngày</strong> để tái lập lộ trình dopamine bình thường sau khi cai thủ dâm.',
+  'Thủ dâm quá mức desensitize thụ thể dopamine khiến những niềm vui bình thường trở nên <strong>nhạt nhẽo</strong>.',
+  'Tập thể dục tạo dopamine tự nhiên – đây là <strong>vũ khí mạnh nhất</strong> trong hành trình cai nghiện.',
+  'Hầu hết cơn thèm chỉ kéo dài <strong>5-15 phút</strong>. Vượt qua khoảng đó là bạn chiến thắng!',
+  'Buồn chán và cô đơn là <strong>2 trigger phổ biến nhất</strong>. Biết điều này giúp chủ động phòng tránh.',
+  'Ngủ đủ giấc giảm đáng kể cơn thèm – thiếu ngủ tăng dopamine craving <strong>lên đến 30%</strong>.',
+  'Mỗi ngày vượt qua cơn thèm, não thực sự <strong>tái cấu trúc mạch thần kinh</strong> (neuroplasticity).',
+  'Nhiều người thấy tập trung và năng lượng tốt hơn <strong>chỉ sau 2-3 tuần</strong> cai thành công.',
+];
+
+/* DASHBOARD */
+function renderDash(){
+  const s=S.streak;
+  document.getElementById('top-s').textContent=s;
+  document.getElementById('snum').textContent=s;
+  const h=new Date().getHours();
+  document.getElementById('dgreet').textContent=h<12?'Chào buổi sáng 🌅':h<17?'Chào buổi chiều ☀️':'Chào buổi tối 🌙';
+  const next=MS.find(m=>m.d>s);
+  const pct=next?Math.min(s/next.d,1):1;
+  const C=2*Math.PI*65;
+  document.getElementById('sarc').style.strokeDashoffset=C-pct*C;
+  const lbls=[[0,'Hôm nay bắt đầu hành trình của bạn 💪'],[1,'Ngày đầu tiên hoàn thành! 🌱'],[3,'3 ngày! Não bạn đang thay đổi ⚡'],[7,'Một tuần! Bạn đang thật sự làm được 🏅'],[14,'Hai tuần! Top 20% người kiên trì ⭐'],[30,'MỘT THÁNG! Bạn thật phi thường 🏆']];
+  document.getElementById('slbl').textContent=[...lbls].reverse().find(([d])=>s>=d)?.[1]||'Tiếp tục cố gắng nhé! 💪';
+  const today=new Date().toDateString();
+  const btn=document.getElementById('ci-btn');
+  btn.textContent=S.lastCI===today?'✅ Đã check-in hôm nay':'✅ Check-in hôm nay';
+  btn.disabled=S.lastCI===today;
+  document.getElementById('ins-txt').innerHTML=INS[new Date().getDate()%INS.length];
+  document.getElementById('ms-list').innerHTML=MS.map(m=>`<div class="ms-row"><div class="ms-ic ${s>=m.d?'ms-done':'ms-todo'}">${s>=m.d?'✓':m.e}</div><span style="font-size:13px;color:${s>=m.d?'var(--jade)':'var(--text3)'}">${m.l}${s>=m.d?' ✓':''}</span></div>`).join('');
+  document.getElementById('ng-box').innerHTML=next?`<div style="font-size:30px;margin-bottom:7px">${next.e}</div><div style="font-size:16px;font-weight:700;font-family:'Fraunces',serif;margin-bottom:4px">${next.l}</div><div style="font-size:13px;color:var(--text3);margin-bottom:10px">Còn <strong style="color:var(--jade)">${next.d-s} ngày</strong></div><div class="prog-bar"><div class="prog-fill" style="width:${pct*100}%"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:5px"><span>${s}/${next.d}</span><span>${Math.round(pct*100)}%</span></div>`:`<div style="text-align:center;padding:12px"><span style="font-size:30px">👑</span><div style="margin-top:7px;color:var(--jade);font-weight:700">Vượt mọi cột mốc!</div></div>`;
+  const sh=[...ACTS].sort(()=>Math.random()-0.5).slice(0,4);
+  document.getElementById('acts').innerHTML=sh.map(a=>`<div class="act-row"><div class="act-icon">${a.i}</div><div><div class="act-name">${a.n}</div><div class="act-sub">${a.s}</div></div></div>`).join('');
+}
+
+function doCI(){
+  const today=new Date().toDateString();
+  if(S.lastCI===today){toast('Đã check-in hôm nay rồi! 🌿');return;}
+  S.streak++;S.lastCI=today;save();renderDash();
+  const m={1:'🎉 Ngày đầu hoàn thành!',7:'🏅 Một tuần xuất sắc!',14:'⭐ Hai tuần mạnh mẽ!',30:'🏆 MỘT THÁNG phi thường!'};
+  toast(m[S.streak]||`🔥 ${S.streak} ngày! Tiếp tục!`);
+}
+
+/* CHAT */
+const SUGG_INIT=['Thủ dâm có hại không?','Tại sao tôi cứ tái phạm?','Làm sao vượt cơn thèm?','Lợi ích khi cai?','Thủ dâm ảnh hưởng não thế nào?'];
+const SUGG_MORE=['Phải mất bao lâu để cai?','Trigger của tôi là gì?','Flatline là gì?','Thủ dâm ảnh hưởng học tập?','Cô đơn làm tôi muốn thủ dâm?','NoFap có tác dụng không?','Tôi bị nghiện porn?','Kỹ thuật urge surfing?'];
+let chatOK=false;
+
+function initChat(){
+  if(chatOK) return;
+  chatOK=true;
+  addMsg('ai','Xin chào! Mình là <strong>Mia</strong> 🌿 – trợ lý AI đồng hành hành trình cai thủ dâm của bạn.\n\nBạn có thể hỏi mình <em>bất cứ điều gì</em> – về tác hại, khoa học não bộ, cách vượt cơn thèm, hay chỉ đơn giản là muốn tâm sự. Mình không phán xét bạn đâu nhé 💙\n\nHôm nay bạn muốn bắt đầu từ đâu?');
+  renderSuggs(SUGG_INIT);
+}
+
+function renderSuggs(arr){
+  document.getElementById('suggs').innerHTML=arr.map(s=>`<button class="sg" onclick="preset('${s}')">${s}</button>`).join('');
+}
+
+function addMsg(role,html){
+  const box=document.getElementById('cmsgs');
+  const d=document.createElement('div');
+  d.className=`mw ${role}`;
+  const bub=html.replace(/\n/g,'<br>');
+  d.innerHTML=role==='ai'
+    ?`<div class="mava ai">🌿</div><div class="mbub">${bub}</div>`
+    :`<div class="mbub">${bub}</div><div class="mava usr">👤</div>`;
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+}
+
+function addTyping(){
+  const box=document.getElementById('cmsgs');
+  const d=document.createElement('div');
+  d.className='mw ai';d.id='typind';
+  d.innerHTML=`<div class="mava ai">🌿</div><div class="typing-ind"><span></span><span></span><span></span></div>`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function rmTyping(){ document.getElementById('typind')?.remove(); }
+
+async function callAI(txt){
+  S.hist.push({role:'user',content:txt});
+  const sys=`Bạn là Mia, trợ lý AI thân thiện, ấm áp, không phán xét, chuyên hỗ trợ người dùng cai nghiện thủ dâm. Người dùng chủ yếu là học sinh/sinh viên Việt Nam 15-22 tuổi.
+
+PHONG CÁCH: Nói chuyện tự nhiên như người bạn, dùng "bạn/mình", không học thuật khô khan. Ấm áp, khích lệ nhưng thực tế. Dùng emoji vừa phải. Trả lời vừa đủ, không quá dài.
+
+KIẾN THỨC CẦN BIẾT:
+
+1. TÁC HẠI THỦ DÂM QUÁ MỨC:
+- Desensitize thụ thể dopamine → mất hứng thú với hoạt động bình thường
+- Mệt mỏi, khó tập trung, thiếu động lực (brain fog)
+- Tâm lý tội lỗi, xấu hổ, lo lắng, giảm tự tin
+- Death grip syndrome
+- PIED (Porn-Induced Erectile Dysfunction) ở nam trẻ
+- Nghiện porn đi kèm thường tệ hơn thủ dâm đơn thuần
+
+2. LỢI ÍCH CẠI (NoFap benefits):
+- Tăng năng lượng, tập trung, động lực (thường thấy từ ngày 7-14)
+- Tự tin hơn, mắt sáng hơn
+- Testosterone peak ở ngày 7 (tăng ~45%)
+- Ngủ ngon hơn
+- Cảm xúc ổn định hơn
+- Não hồi phục nhờ neuroplasticity
+
+3. KHOA HỌC NÃO BỘ:
+- Dopamine loop: Porn/thủ dâm tạo dopamine spike cao bất thường
+- Reboot: Não cần ~90 ngày để tái cân bằng
+- Flatline: Giai đoạn "chết lặng" ngày 14-45, không cảm thấy gì → hoàn toàn bình thường
+- Trigger phổ biến: buồn chán, cô đơn, stress, mệt, điện thoại đêm khuya
+
+4. CHIẾN LƯỢC CAI:
+- Urge surfing: quan sát cơn thèm như sóng, không chống lại
+- Delay tactic: "Chờ thêm 15 phút"
+- Thay thế: vận động, cold shower, gọi bạn, học nhạc
+- Chặn trigger: parental controls, không vào phòng 1 mình với điện thoại tối
+- CBT: nhận diện và thay đổi thought patterns
+- Accountability partner
+- Viết lý do muốn cai, đọc lại khi yếu
+
+5. TÁI PHẠM (RELAPSE):
+- Rất bình thường, một phần của hồi phục
+- Không phải thất bại, là thông tin để học
+- "Churn and learn": phân tích điều gì dẫn đến relapse
+- Không có gì phải xấu hổ, bắt đầu lại ngay
+
+6. XỬ LÝ CƠN THÈM:
+- Thở 4-7-8
+- Kỹ thuật 5-4-3-2-1
+- Cold shower 2 phút
+- Jumping jacks 20 cái
+- Ra khỏi phòng ngay
+
+7. VẤN ĐỀ ĐI KÈM:
+- Thủ dâm thường là coping mechanism cho stress/buồn/cô đơn
+- Nếu có dấu hiệu trầm cảm/lo âu nặng → gợi ý gặp chuyên gia
+- Phân biệt thủ dâm bình thường (không có hại) vs. nghiện (can thiệp sinh hoạt)
+
+QUAN TRỌNG: Thủ dâm ở mức độ vừa phải KHÔNG có hại. Chỉ khi nó trở thành cưỡng bức, ảnh hưởng đến cuộc sống, học tập mới cần can thiệp. Hãy trả lời trung thực và khoa học.
+
+Kết thúc bằng câu hỏi mở hoặc lời động viên.`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:S.hist})
+    });
+    const d=await r.json();
+    const reply=d.content?.[0]?.text||'Xin lỗi, mình gặp lỗi. Bạn thử lại nhé!';
+    S.hist.push({role:'assistant',content:reply});
+    if(S.hist.length>20) S.hist=S.hist.slice(-20);
+    return reply;
+  }catch(e){ return 'Xin lỗi, kết nối gián đoạn. Bạn thử lại sau nhé! 🙏'; }
+}
+
+async function sendChat(){
+  const inp=document.getElementById('cinp');
+  const btn=document.getElementById('sbtn');
+  const txt=inp.value.trim();
+  if(!txt) return;
+  inp.value='';inp.style.height='auto';
+  btn.disabled=true;
+  addMsg('user',txt);
+  document.getElementById('suggs').innerHTML='';
+  addTyping();
+  const rep=await callAI(txt);
+  rmTyping();
+  addMsg('ai',rep);
+  btn.disabled=false;
+  renderSuggs(SUGG_MORE.sort(()=>Math.random()-0.5).slice(0,4));
+}
+
+function preset(t){ document.getElementById('cinp').value=t; sendChat(); }
+
+/* SOS */
+function sosClock(){
+  const btn=document.getElementById('sos-btn');
+  if(S.sosInt){
+    clearInterval(S.sosInt);S.sosInt=null;S.sosLeft=1200;
+    document.getElementById('sclock').textContent='20:00';
+    document.getElementById('sclock').className='tdisp';
+    document.getElementById('ssub').textContent='Nhấn bắt đầu để kích hoạt';
+    btn.textContent='▶ Bắt đầu';return;
+  }
+  S.sosLeft=1200;btn.textContent='⏹ Dừng';
+  S.sosInt=setInterval(()=>{
+    S.sosLeft--;
+    const m=String(Math.floor(S.sosLeft/60)).padStart(2,'0');
+    const s=String(S.sosLeft%60).padStart(2,'0');
+    const el=document.getElementById('sclock');
+    el.textContent=`${m}:${s}`;
+    el.className='tdisp'+(S.sosLeft<300?' crit':S.sosLeft<600?' warn':'');
+    document.getElementById('ssub').textContent=S.sosLeft>900?'Cơn thèm sẽ qua đi 💪':S.sosLeft>300?'Bạn đang làm rất tốt! 🌿':'Sắp qua rồi! Giữ vững! 🔥';
+    if(S.sosLeft<=0){
+      clearInterval(S.sosInt);S.sosInt=null;
+      btn.textContent='▶ Bắt đầu';
+      toast('🎉 Bạn đã vượt qua cơn thèm! Xuất sắc!',4000);
+    }
+  },1000);
+}
+
+function do54321(){
+  alert('Kỹ thuật 5-4-3-2-1 👁️\n\nNhìn xung quanh và kể tên:\n\n5️⃣ thứ bạn ĐANG THẤY\n4️⃣ thứ có thể CHẠM vào\n3️⃣ thứ bạn ĐANG NGHE\n2️⃣ thứ có thể NGỬI\n1️⃣ thứ có thể NẾM\n\n→ Kéo tâm trí về thực tại, phá vỡ vòng lặp cơn thèm.');
+}
+function doMove(){
+  alert('Vận động ngay! ⚡\n\n1. Đứng dậy NGAY BÂY GIỜ\n2. Jumping jacks: 20 cái\n3. Rửa mặt nước LẠNH 30 giây\n4. Uống một ly nước\n\n→ Vận động tạo dopamine tự nhiên, reset não hiệu quả hơn bạn nghĩ!');
+}
+function doMantra(){
+  alert('Câu thần chú 🧠\n\nLặp lại 10 lần (to hoặc trong đầu):\n\n"Mình mạnh hơn cơn thèm này."\n"Cơn thèm chỉ là cảm giác, không phải sự thật."\n"Mình chọn phiên bản tốt nhất của mình."\n"Chỉ cần vượt qua 15 phút tiếp theo."\n\n→ Ngôn ngữ tích cực át vòng lặp tiêu cực.');
+}
+
+/* BREATHING */
+const BPS=[{l:'Hít vào',s:4,sc:1.35,c:'rgba(74,222,128,0.25)'},{l:'Giữ hơi',s:7,sc:1.35,c:'rgba(251,191,36,0.2)'},{l:'Thở ra',s:8,sc:0.8,c:'rgba(56,189,248,0.15)'}];
+
+function openBreath(){ document.getElementById('bmodal').classList.add('open'); resetBreath(); }
+function closeBreath(){ document.getElementById('bmodal').classList.remove('open'); if(S.bInt){clearInterval(S.bInt);S.bInt=null;} resetBreath(); }
+function resetBreath(){
+  S.bPhase=0;S.bCnt=0;S.bCycle=0;
+  const r=document.getElementById('bring');
+  r.textContent='Sẵn sàng';r.style.transform='scale(1)';r.style.background='var(--jade-dim)';r.style.borderColor='var(--jade)';
+  document.getElementById('bphase').textContent='Nhấn bắt đầu';
+  document.getElementById('bcnt').textContent='–';
+  document.getElementById('binst').textContent='4 · 7 · 8';
+  document.getElementById('bbtn').textContent='▶ Bắt đầu';
+}
+function startBreath(){
+  if(S.bInt){clearInterval(S.bInt);S.bInt=null;resetBreath();return;}
+  document.getElementById('bbtn').textContent='⏹ Dừng';
+  S.bPhase=0;S.bCycle=0;runBP();
+}
+function runBP(){
+  const p=BPS[S.bPhase];
+  S.bCnt=p.s;
+  const r=document.getElementById('bring');
+  r.style.transform=`scale(${p.sc})`;r.style.background=p.c;
+  document.getElementById('bphase').textContent=p.l;
+  document.getElementById('bcnt').textContent=S.bCnt;
+  document.getElementById('binst').textContent=`Vòng ${S.bCycle+1}/4`;
+  if(S.bInt) clearInterval(S.bInt);
+  S.bInt=setInterval(()=>{
+    S.bCnt--;
+    document.getElementById('bcnt').textContent=S.bCnt;
+    if(S.bCnt<=0){
+      clearInterval(S.bInt);S.bInt=null;
+      S.bPhase=(S.bPhase+1)%3;
+      if(S.bPhase===0){
+        S.bCycle++;
+        if(S.bCycle>=4){
+          document.getElementById('bring').textContent='✓';
+          document.getElementById('bphase').textContent='Hoàn thành!';
+          document.getElementById('bcnt').textContent='4/4';
+          document.getElementById('binst').textContent='Bạn đã làm rất tốt 🌿';
+          document.getElementById('bbtn').textContent='▶ Làm lại';
+          return;
+        }
+      }
+      runBP();
+    }
+  },1000);
+}
+
+/* JOURNAL */
+const MOODS=['😊 Tốt','💪 Mạnh mẽ','😐 Ổn','😔 Buồn','😤 Căng thẳng','😰 Lo lắng','🥱 Mệt mỏi','🔥 Quyết tâm'];
+function renderJ(){
+  document.getElementById('mstrip').innerHTML=MOODS.map(m=>`<button class="mc ${S.mood===m?'sel':''}" onclick="selM('${m}',this)">${m}</button>`).join('');
+  const box=document.getElementById('jentries');
+  if(!S.entries.length){box.innerHTML='<div class="empty">📝 Chưa có nhật ký nào.<br>Hãy ghi lại cảm xúc đầu tiên của bạn!</div>';return;}
+  box.innerHTML=S.entries.map(e=>`<div class="je"><div class="jeh"><span class="jed">${e.date}</span>${e.mood?`<span class="jem">${e.mood}</span>`:''}</div><div class="jet">${e.text||'(Chỉ ghi tâm trạng)'}</div></div>`).join('');
+}
+function selM(m,btn){ S.mood=m; document.querySelectorAll('.mc').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+function saveJ(){
+  const txt=document.getElementById('jtxt').value.trim();
+  if(!txt&&!S.mood){toast('Hãy chọn tâm trạng hoặc viết gì đó 📝');return;}
+  const now=new Date();
+  S.entries.unshift({date:now.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),mood:S.mood,text:txt});
+  save();
+  document.getElementById('jtxt').value='';S.mood='';
+  renderJ();toast('✅ Đã lưu nhật ký!');
+}
+
+/* INIT */
+renderDash();
+</script>
+</body>
+</html>
